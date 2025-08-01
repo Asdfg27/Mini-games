@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Games</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      text-align: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 3rem;
+      margin-bottom: 40px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    section {
+      background: rgba(255 255 255 / 0.1);
+      border-radius: 15px;
+      padding: 30px;
+      margin: 30px auto;
+      max-width: 450px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .buttons-container {
+      margin-top: 20px;
+    }
+
+    button.choice-btn, button#play-again-btn, button#guess-btn {
+      font-size: 1.2rem;
+      margin: 10px 8px;
+      padding: 12px 28px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-weight: 600;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    button.choice-btn {
+      background-color: #4caf50;
+      color: white;
+    }
+    button.choice-btn:hover {
+      background-color: #45a049;
+    }
+
+    button#play-again-btn {
+      background-color: #2196f3;
+      color: white;
+      display: none;
+      margin-top: 25px;
+      width: 100%;
+    }
+    button#play-again-btn:hover {
+      background-color: #0b7dda;
+    }
+
+    button#guess-btn {
+      background-color: #ff9800;
+      color: white;
+    }
+    button#guess-btn:hover {
+      background-color: #e67e22;
+    }
+
+    #result, #guess-result {
+      margin-top: 25px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      min-height: 70px;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+
+    #scoreboard {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      color: #ddd;
+    }
+
+    input#guess-input {
+      padding: 10px 12px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      width: 120px;
+      text-align: center;
+      margin-right: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mini Games</h1>
+
+  <section id="rps-game">
+    <h2>Rock, Paper, Scissors</h2>
+
+    <div class="buttons-container">
+      <button class="choice-btn" onclick="playerMakesChoice('Rock')">🪨 Rock</button>
+      <button class="choice-btn" onclick="playerMakesChoice('Paper')">📄 Paper</button>
+      <button class="choice-btn" onclick="playerMakesChoice('Scissors')">✂️ Scissors</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div id="scoreboard">
+      Your Score: <span id="user-score">0</span> | Computer Score: <span id="computer-score">0</span>
+    </div>
+
+    <button id="play-again-btn" onclick="resetGame()">Play Again</button>
+  </section>
+
+  <section id="number-guessing-game">
+    <h2>Number Guessing Game</h2>
+    <p>Guess a number between 1 and 20</p>
+
+    <input type="number" id="guess-input" min="1" max="20" placeholder="Your guess" />
+    <button id="guess-btn" onclick="checkGuess()">Guess</button>
+
+    <div id="guess-result"></div>
+  </section>
+
+  <script>
+    // Rock Paper Scissors variables
+    let userScore = 0;
+    let computerScore = 0;
+    let isGameOver = false;
+
+    function playerMakesChoice(userChoice) {
+      if (isGameOver) return;
+
+      const choices = ['Rock', 'Paper', 'Scissors'];
+      const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+      let message = '';
+
+      if (userChoice === computerChoice) {
+        message = "It's a draw!";
+      } else if (
+        (userChoice === 'Rock' && computerChoice === 'Scissors') ||
+        (userChoice === 'Paper' && computerChoice === 'Rock') ||
+        (userChoice === 'Scissors' && computerChoice === 'Paper')
+      ) {
+        message = "🎉 You win this round!";
+        userScore++;
+      } else {
+        message = "💻 Computer wins this round!";
+        computerScore++;
+      }
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = `You chose <b>${userChoice}</b>. Computer chose <b>${computerChoice}</b>.<br>${message}`;
+
+      document.getElementById('user-score').textContent = userScore;
+      document.getElementById('computer-score').textContent = computerScore;
+
+      if (userScore === 5 || computerScore === 5) {
+        isGameOver = true;
+        let finalMessage = userScore === 5 ? "🎉 Congratulations! You won the game!" : "💻 Computer won the game! Try again.";
+        resultDiv.innerHTML += `<br><strong>${finalMessage}</strong>`;
+        document.getElementById('play-again-btn').style.display = 'inline-block';
+      }
+    }
+
+    function resetGame() {
+      userScore = 0;
+      computerScore = 0;
+      isGameOver = false;
+
+      document.getElementById('result').textContent = '';
+      document.getElementById('user-score').textContent = '0';
+      document.getElementById('computer-score').textContent = '0';
+
+      document.getElementById('play-again-btn').style.display = 'none';
+    }
+
+    // Number Guessing Game variables
+    const randomNumber = Math.floor(Math.random() * 20) + 1;
+    let guessCount = 0;
+    let hasWon = false;
+
+    function checkGuess() {
+      if (hasWon) return;
+
+      const guessInput = document.getElementById('guess-input');
+      const guess = Number(guessInput.value);
+      const guessResult = document.getElementById('guess-result');
+
+      if (!guess || guess < 1 || guess > 20) {
+        guessResult.textContent = 'Please enter a valid number between 1 and 20.';
+        return;
+      }
+
+      guessCount++;
+
+      if (guess === randomNumber) {
+        guessResult.textContent = `🎉 Correct! You guessed the number in ${guessCount} tries. Refresh the page to play again.`;
+        hasWon = true;
+      } else if (guess < randomNumber) {
+        guessResult.textContent = 'Too low! Try a higher number.';
+      } else {
+        guessResult.textContent = 'Too high! Try a lower number.';
+      }
+
+      guessInput.value = '';
+      guessInput.focus();
+    }
+  </script>
+</body>
+</html>
